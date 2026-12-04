@@ -1,0 +1,76 @@
+---
+// Full project write-up. Used inside the modal and in the no-JS fallback section.
+import Chips from './Chips.astro';
+import NewsAssistant from './diagrams/NewsAssistant.astro';
+import OcrBeforeAfter from './diagrams/OcrBeforeAfter.astro';
+import AiPulse from './diagrams/AiPulse.astro';
+import type { FeaturedProject } from '../data/portfolio';
+
+interface Props {
+  project: FeaturedProject;
+  /** id for the title, so a dialog can point aria-labelledby at it. */
+  titleId: string;
+  titleTag?: 'h2' | 'h3';
+}
+const { project: p, titleId, titleTag: Title = 'h2' } = Astro.props;
+
+const diagrams = { 'news-assistant': NewsAssistant, ocr: OcrBeforeAfter, 'ai-pulse': AiPulse } as const;
+const Diagram = p.diagram ? diagrams[p.diagram] : null;
+// The News Assistant diagram reflows; the SVG ones scroll sideways on phones.
+const scrolls = p.diagram !== 'news-assistant';
+
+const steps = [
+  { label: 'Problem', text: p.problem },
+  { label: 'What I built', text: p.built },
+  { label: 'Result', text: p.result },
+];
+---
+
+<p class="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-subtle">
+  <span class={`cat-dot cat-${p.category}`} aria-hidden="true"></span>
+  {p.tag}
+</p>
+<Title id={titleId} class="mt-3 text-2xl font-semibold tracking-tight text-fg sm:text-[1.7rem]">
+  {p.title}
+</Title>
+<p class="mt-2 max-w-2xl text-[15px] leading-relaxed text-muted">{p.summary}</p>
+
+<dl class="mt-8 grid gap-6 border-t border-border pt-6 sm:grid-cols-3">
+  {
+    steps.map((s) => (
+      <div>
+        <dt class="font-mono text-[11px] uppercase tracking-[0.14em] text-subtle">{s.label}</dt>
+        <dd class="mt-2 text-sm leading-relaxed text-muted">{s.text}</dd>
+      </div>
+    ))
+  }
+</dl>
+
+{
+  Diagram && (
+    <figure class="mt-8">
+      <div class="overflow-x-auto rounded-xl border border-border bg-panel p-3">
+        <Diagram inProgress={p.inProgress} />
+      </div>
+      {scrolls && (
+        <figcaption class="mt-2 text-xs text-subtle sm:hidden">Scroll sideways to see the full diagram.</figcaption>
+      )}
+    </figure>
+  )
+}
+
+<div class="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-6">
+  <Chips items={p.stack} />
+  {
+    p.link && (
+      <a
+        href={p.link.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="text-sm font-medium text-accent hover:underline"
+      >
+        {p.link.label} <span aria-hidden="true">↗</span>
+      </a>
+    )
+  }
+</div>

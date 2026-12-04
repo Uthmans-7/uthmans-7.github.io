@@ -1,0 +1,452 @@
+@import "tailwindcss";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---------------------------------------------------------------------------
+   Colour system. Neutral zinc greys + one indigo→cyan accent gradient.
+   The accent is reserved for: hero name, key metrics, links, active nav item,
+   card hover borders and the hero glow. All text pairs meet WCAG AA.
+   --------------------------------------------------------------------------- */
+:root {
+  --bg: #fafafa;
+  --surface: #ffffff;
+  --panel: #f7f7f8;
+  --fg: #18181b;
+  --muted: #52525b;
+  --subtle: #6b6b74;
+  --border: #e4e4e7;
+  --chip-bg: #f4f4f5;
+  --chip-fg: #3f3f46;
+  /* Links and small accent text (AA on all surfaces). */
+  --accent: #4f46e5;
+  /* Gradient stops: darker in light mode for contrast. */
+  --g1: #4f46e5;
+  --g2: #0e7490;
+  --cat-llm: #6366f1;
+  --cat-infra: #0891b2;
+  --cat-vision: #d97706;
+  --dot: rgba(9, 9, 11, 0.07);
+  --glow-opacity: 0.16;
+  --card-shadow: 0 1px 2px rgba(9, 9, 11, 0.04), 0 4px 16px -6px rgba(9, 9, 11, 0.08);
+  --card-glow: 0 10px 40px -14px rgba(79, 70, 229, 0.28), 0 4px 24px -12px rgba(14, 116, 144, 0.22);
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #09090b;
+  --surface: #111113;
+  --panel: #0c0c0e;
+  --fg: #f4f4f5;
+  --muted: #a1a1aa;
+  --subtle: #85858f;
+  --border: rgba(255, 255, 255, 0.08);
+  --chip-bg: #27272a;
+  --chip-fg: #d4d4d8;
+  --accent: #818cf8;
+  --g1: #6366f1;
+  --g2: #22d3ee;
+  --cat-llm: #818cf8;
+  --cat-infra: #22d3ee;
+  --cat-vision: #f59e0b;
+  --dot: rgba(255, 255, 255, 0.06);
+  --glow-opacity: 0.22;
+  --card-shadow: none;
+  --card-glow: 0 12px 48px -16px rgba(99, 102, 241, 0.45), 0 4px 30px -14px rgba(34, 211, 238, 0.3);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-panel: var(--panel);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-border: var(--border);
+  --color-chip: var(--chip-bg);
+  --color-chip-fg: var(--chip-fg);
+  --color-accent: var(--accent);
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer components {
+  /* Card: flat surface; on hover a 1px indigo→cyan gradient border and a soft glow. */
+  .card {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 0.875rem;
+    box-shadow: var(--card-shadow);
+    transition: box-shadow 200ms ease;
+  }
+  .card::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(135deg, var(--g1), var(--g2));
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0;
+    transition: opacity 200ms ease;
+    pointer-events: none;
+  }
+  .card:hover::before {
+    opacity: 1;
+  }
+  .card:hover {
+    box-shadow: var(--card-shadow), var(--card-glow);
+  }
+
+  /* Neutral mono chip for stacks and skills. */
+  .chip {
+    border-radius: 0.375rem;
+    background: var(--chip-bg);
+    color: var(--chip-fg);
+    padding: 0.125rem 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    line-height: 1.6;
+  }
+
+  /* Gradient text: hero name and key metrics. */
+  .text-gradient {
+    background: linear-gradient(90deg, var(--g1), var(--g2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Faint dot grid that fades out, used behind the hero. */
+  .dot-grid {
+    background-image: radial-gradient(var(--dot) 1px, transparent 1px);
+    background-size: 24px 24px;
+    mask-image: radial-gradient(ellipse 65% 75% at 30% 40%, #000 15%, transparent 72%);
+  }
+
+  /* Category dot on project cards. */
+  .cat-dot {
+    display: inline-block;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 9999px;
+  }
+  .cat-llm {
+    background: var(--cat-llm);
+  }
+  .cat-infra {
+    background: var(--cat-infra);
+  }
+  .cat-vision {
+    background: var(--cat-vision);
+  }
+
+  /* Voice waveform bars. */
+  .wave-bar {
+    flex: 1 1 0;
+    border-radius: 9999px;
+    background: var(--muted);
+    opacity: 0.75;
+    transform-origin: center;
+  }
+}
+
+/* Motion: only when the visitor has not asked for less. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+  .wave-bar {
+    animation: wave 1.6s ease-in-out infinite;
+  }
+  @keyframes wave {
+    0%,
+    100% {
+      transform: scaleY(0.45);
+    }
+    50% {
+      transform: scaleY(1);
+    }
+  }
+  /* Fade-up on scroll. The .js class is set by the inline head script,
+     so content is never hidden when JavaScript is off. */
+  .js [data-reveal] {
+    opacity: 0;
+    transform: translateY(14px);
+    transition:
+      opacity 600ms ease,
+      transform 600ms ease;
+  }
+  .js [data-reveal].is-visible {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Featured project cards and modals
+   --------------------------------------------------------------------------- */
+
+/* The card's Details link stretches over the whole card (click anywhere). */
+.details-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.details-link:focus-visible {
+  outline: none;
+}
+.project-card:has(.details-link:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.project-card:has(.details-link:focus-visible)::before {
+  opacity: 1;
+}
+
+/* With JS on, the plain fallback write-ups are not needed. */
+.js .no-js-details {
+  display: none;
+}
+
+/* Lock page scroll while a modal is open. */
+html.modal-open {
+  overflow: hidden;
+}
+
+.project-modal {
+  width: min(820px, calc(100vw - 2rem));
+  max-width: none;
+  max-height: 85vh;
+  margin: auto;
+  padding: 0;
+  color: var(--fg);
+  border-radius: 1rem;
+  /* 1px gradient border: surface fill on the padding box, gradient on the border box. */
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--surface), var(--surface)) padding-box,
+    linear-gradient(135deg, var(--g1), var(--g2)) border-box;
+  box-shadow: var(--card-glow), 0 30px 80px -20px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+}
+.project-modal::backdrop {
+  background: rgba(9, 9, 11, 0.45);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.dark .project-modal::backdrop {
+  background: rgba(0, 0, 0, 0.65);
+}
+.modal-scroll {
+  position: relative;
+  max-height: calc(85vh - 2px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.modal-close {
+  position: sticky;
+  top: 0.75rem;
+  z-index: 1;
+  float: right;
+  margin: 0.75rem 0.75rem 0 0;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  background: var(--chip-bg);
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 150ms ease;
+}
+.modal-close:hover {
+  color: var(--fg);
+}
+
+/* Phones: a full-screen sheet. */
+@media (max-width: 639px) {
+  .project-modal {
+    width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
+    border-radius: 0;
+    border-width: 0;
+  }
+  .modal-scroll {
+    max-height: 100dvh;
+    height: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .project-modal[open] {
+    animation: modal-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .project-modal[open]::backdrop {
+    animation: fade-in 220ms ease;
+  }
+  @media (max-width: 639px) {
+    .project-modal[open] {
+      animation: sheet-in 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+  }
+  @keyframes modal-in {
+    from {
+      opacity: 0;
+      transform: scale(0.97) translateY(6px);
+    }
+  }
+  @keyframes sheet-in {
+    from {
+      transform: translateY(100%);
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
+html {
+  scroll-padding-top: 4.5rem;
+  overflow-x: clip;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--g1) 30%, transparent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Hide the default disclosure triangle on <summary>. */
+summary {
+  list-style: none;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Architecture diagrams (inline SVG, shown in expanded project details). */
+.diagram text {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  fill: var(--fg);
+}
+.diagram text.dg-muted {
+  fill: var(--muted);
+  font-size: 11.5px;
+}
+.diagram text.dg-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  fill: var(--subtle);
+  letter-spacing: 0.04em;
+}
+.diagram text.dg-accent {
+  fill: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+.diagram .dg-box {
+  fill: var(--surface);
+  stroke: var(--subtle);
+  stroke-opacity: 0.45;
+  stroke-width: 1.25;
+}
+.diagram .dg-box-accent {
+  fill: var(--surface);
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+.diagram .dg-group {
+  fill: none;
+  stroke: var(--subtle);
+  stroke-opacity: 0.4;
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+}
+.diagram .dg-line {
+  stroke: var(--subtle);
+  stroke-width: 1.25;
+  fill: none;
+}
+.diagram .dg-arrow {
+  fill: var(--subtle);
+}
+
+/* AI News Assistant architecture (HTML diagram). */
+.news-diagram .arrow {
+  position: relative;
+  width: 1px;
+  height: 16px;
+  margin: 3px auto 7px;
+  background: var(--subtle);
+  list-style: none;
+}
+.news-diagram .arrow::after {
+  content: "";
+  position: absolute;
+  left: -4px;
+  bottom: -6px;
+  border: 4.5px solid transparent;
+  border-top: 6px solid var(--subtle);
+  border-bottom: 0;
+}
+.news-diagram .wip {
+  display: inline-block;
+  margin-top: 0.3rem;
+  border: 1px solid var(--cat-vision);
+  border-radius: 9999px;
+  padding: 0 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+/* Small card-face graphics. */
+.mini text {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  fill: var(--chip-fg);
+}
+.mini .mini-node {
+  fill: var(--chip-bg);
+  stroke: var(--subtle);
+  stroke-opacity: 0.35;
+}
+.mini .mini-line {
+  stroke: var(--subtle);
+  stroke-opacity: 0.7;
+  stroke-width: 1.25;
+  fill: none;
+}
+.mini .mini-grid {
+  stroke: var(--subtle);
+  stroke-opacity: 0.55;
+  stroke-width: 1;
+  fill: none;
+}

@@ -1,0 +1,43 @@
+---
+import { profile } from '../data/portfolio';
+
+const btn =
+  'inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-medium transition-colors';
+const outline = `${btn} border border-border bg-surface text-fg hover:border-subtle`;
+---
+
+<section id="top" class="relative pb-20 pt-20 sm:pb-28 sm:pt-28">
+  <!--
+    Decorations bleed past the content column, so they sit in a full-width layer
+    that clips at the screen edge (otherwise phones lay the page out wider and zoom out).
+  -->
+  <div
+    class="pointer-events-none absolute -top-24 bottom-0 left-1/2 -z-10 w-screen -translate-x-1/2 overflow-hidden"
+    aria-hidden="true"
+  >
+    <div class="relative mx-auto h-full max-w-[56.25rem]">
+      <!-- One blurred indigo→cyan glow behind the name. -->
+      <div
+        class="absolute left-[-10%] top-0 h-[26rem] w-[44rem] rounded-full blur-[110px]"
+        style="background: linear-gradient(120deg, var(--g1), var(--g2)); opacity: var(--glow-opacity);"
+      >
+      </div>
+      <div class="dot-grid absolute -inset-x-24 bottom-0 top-14"></div>
+    </div>
+  </div>
+
+  <p class="font-mono text-xs uppercase tracking-[0.18em] text-subtle">{profile.location}</p>
+  <h1
+    class="text-gradient mt-4 pb-1 text-5xl font-semibold leading-[1.02] tracking-[-0.045em] sm:text-7xl"
+  >
+    {profile.name}
+  </h1>
+  <p class="mt-4 text-xl font-medium tracking-tight text-fg sm:text-2xl">{profile.title}</p>
+  <p class="mt-6 max-w-3xl text-base leading-relaxed text-muted sm:text-[17px]">{profile.pitch}</p>
+
+  <div class="mt-9 flex flex-wrap gap-3">
+    <a href="#projects" class={`${btn} bg-fg text-bg hover:opacity-90`}>View Projects</a>
+    <a href={profile.github} class={outline} target="_blank" rel="noopener noreferrer">GitHub</a>
+    <a href={profile.linkedin} class={outline} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+  </div>
+</section>

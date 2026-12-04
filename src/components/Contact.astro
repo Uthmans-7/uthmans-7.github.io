@@ -1,0 +1,29 @@
+---
+import Section from './Section.astro';
+import { profile, contact } from '../data/portfolio';
+
+const ext = { target: '_blank', rel: 'noopener noreferrer' };
+const rows = [
+  { label: 'Email', value: profile.email, href: `mailto:${profile.email}`, attrs: {} },
+  { label: 'LinkedIn', value: profile.linkedin.replace(/^https?:\/\//, ''), href: profile.linkedin, attrs: ext },
+  { label: 'GitHub', value: profile.github.replace(/^https?:\/\//, ''), href: profile.github, attrs: ext },
+];
+---
+
+<Section id="contact" section="contact">
+  <p class="mb-6 max-w-3xl text-muted">{contact.blurb}</p>
+  <dl class="grid gap-3 sm:grid-cols-[6rem_1fr]">
+    {
+      rows.map((r) => (
+        <>
+          <dt class="font-mono text-xs uppercase leading-6 tracking-[0.14em] text-subtle">{r.label}</dt>
+          <dd class="-mt-2 mb-2 sm:m-0">
+            <a href={r.href} class="break-all text-accent underline decoration-transparent underline-offset-4 transition-colors hover:decoration-current" {...r.attrs}>
+              {r.value}
+            </a>
+          </dd>
+        </>
+      ))
+    }
+  </dl>
+</Section>

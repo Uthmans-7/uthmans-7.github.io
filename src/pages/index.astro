@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Hero from '../components/Hero.astro';
+import About from '../components/About.astro';
+import Experience from '../components/Experience.astro';
+import Projects from '../components/Projects.astro';
+import Skills from '../components/Skills.astro';
+import Achievements from '../components/Achievements.astro';
+import Contact from '../components/Contact.astro';
+import { profile } from '../data/portfolio';
+---
+
+<Base>
+  <Nav />
+  <main id="main" class="mx-auto max-w-[56.25rem] px-5 sm:px-6">
+    <Hero />
+    <About />
+    <Experience />
+    <Projects />
+    <Skills />
+    <Achievements />
+    <Contact />
+  </main>
+  <footer class="mx-auto max-w-[56.25rem] px-5 text-sm text-subtle sm:px-6">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-t border-border py-8">
+      <p>© {new Date().getFullYear()} {profile.name}</p>
+      <a href="#top" class="hover:text-fg">Back to top ↑</a>
+    </div>
+  </footer>
+</Base>

@@ -1,0 +1,188 @@
+---
+import Section from './Section.astro';
+import FeaturedProject from './FeaturedProject.astro';
+import ProjectDetail from './ProjectDetail.astro';
+import Chips from './Chips.astro';
+import { featuredProjects, moreProjects } from '../data/portfolio';
+---
+
+<Section id="projects" section="projects">
+  <p class="-mt-4 mb-8 text-sm text-subtle">
+    Work projects have no public code. Open a card for the problem, what I built and the result.
+  </p>
+  <ul class="bento grid gap-4 md:grid-cols-12">
+    {featuredProjects.map((project) => <FeaturedProject project={project} />)}
+  </ul>
+
+  <!-- No-JS fallback: the same write-ups as plain sections. Hidden when JS runs. -->
+  <div class="no-js-details mt-12 space-y-4">
+    {
+      featuredProjects.map((p) => (
+        <section id={`project-${p.id}`} class="card p-5 sm:p-8" aria-labelledby={`fallback-${p.id}-title`}>
+          <ProjectDetail project={p} titleId={`fallback-${p.id}-title`} titleTag="h3" />
+          <a href="#projects" class="mt-6 inline-block text-sm text-accent hover:underline">
+            Back to projects ↑
+          </a>
+        </section>
+      ))
+    }
+  </div>
+</Section>
+
+<!-- Project modals (native <dialog>), opened by the script below. -->
+{
+  featuredProjects.map((p) => (
+    <dialog
+      id={`dialog-${p.id}`}
+      class="project-modal"
+      aria-labelledby={`dialog-${p.id}-title`}
+      data-project={p.id}
+    >
+      <div class="modal-scroll">
+        <button type="button" class="modal-close" aria-label="Close" data-modal-close>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6 6 18" />
+          </svg>
+        </button>
+        <div class="p-6 pt-7 sm:p-10">
+          <ProjectDetail project={p} titleId={`dialog-${p.id}-title`} />
+        </div>
+      </div>
+    </dialog>
+  ))
+}
+
+<script>
+  // Project modals: open from a card, deep-link via #project-<id>, Back closes.
+  const PREFIX = '#project-';
+  const root = document.documentElement;
+  const dialogs = new Map<string, HTMLDialogElement>();
+  document.querySelectorAll<HTMLDialogElement>('dialog[data-project]').forEach((d) => {
+    dialogs.set(d.dataset.project!, d);
+  });
+  const triggers = new Map<string, HTMLAnchorElement>();
+  document.querySelectorAll<HTMLAnchorElement>('[data-project-open]').forEach((a) => {
+    const id = a.dataset.projectOpen!;
+    triggers.set(id, a);
+    // Behave like a button: role, popup hint and Space to activate.
+    a.setAttribute('role', 'button');
+    a.setAttribute('aria-haspopup', 'dialog');
+    a.setAttribute('aria-controls', `dialog-${id}`);
+    a.addEventListener('keydown', (e) => {
+      if (e.key === ' ') {
+        e.preventDefault();
+        a.click();
+      }
+    });
+  });
+
+  let current: HTMLDialogElement | null = null;
+  let opener: HTMLElement | null = null;
+
+  const idFromHash = () =>
+    location.hash.startsWith(PREFIX) && dialogs.has(location.hash.slice(PREFIX.length))
+      ? location.hash.slice(PREFIX.length)
+      : null;
+
+  function open(id: string) {
+    const d = dialogs.get(id);
+    if (!d || d.open) return;
+    if (current?.open) current.close();
+    opener = triggers.get(id) ?? null;
+    current = d;
+    root.classList.add('modal-open');
+    d.showModal();
+    d.querySelector('.modal-scroll')?.scrollTo(0, 0);
+    const closeBtn = d.querySelector<HTMLElement>('[data-modal-close]');
+    closeBtn?.focus({ preventScroll: true });
+    // A hash change focuses its #fragment target after this runs; take focus back.
+    setTimeout(() => {
+      if (d.open && !d.contains(document.activeElement)) closeBtn?.focus({ preventScroll: true });
+    }, 0);
+  }
+
+  // Cards: open the modal and add a history entry, so Back closes it.
+  document.addEventListener('click', (e) => {
+    const link = (e.target as HTMLElement).closest<HTMLAnchorElement>('[data-project-open]');
+    if (!link || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    const id = link.dataset.projectOpen!;
+    history.pushState({ projectModal: id }, '', PREFIX + id);
+    open(id);
+  });
+
+  // "Live demo" on a card face goes straight to the demo.
+  document.querySelectorAll('[data-card-link]').forEach((a) =>
+    a.addEventListener('click', (e) => e.stopPropagation()),
+  );
+
+  dialogs.forEach((d) => {
+    d.querySelector('[data-modal-close]')?.addEventListener('click', () => d.close());
+    // A click on the dialog element itself (not its content) is a backdrop click.
+    d.addEventListener('click', (e) => {
+      if (e.target === d) d.close();
+    });
+    // Runs for every way of closing: ×, Esc, backdrop, Back.
+    d.addEventListener('close', () => {
+      root.classList.remove('modal-open');
+      if (current === d) current = null;
+      if (idFromHash() === d.dataset.project) {
+        if (history.state?.projectModal) history.back();
+        else history.replaceState(null, '', location.pathname + location.search);
+      }
+      opener?.focus({ preventScroll: true });
+      opener = null;
+    });
+  });
+
+  // Back/Forward and manual hash edits.
+  const sync = () => {
+    const id = idFromHash();
+    if (id) open(id);
+    else current?.close();
+  };
+  window.addEventListener('popstate', sync);
+  window.addEventListener('hashchange', sync);
+
+  // Deep link on page load.
+  const initial = idFromHash();
+  if (initial) {
+    triggers.get(initial)?.closest('li')?.scrollIntoView({ block: 'center' });
+    open(initial);
+    // On load the browser focuses the #fragment target (the hidden fallback),
+    // which pulls focus out of the dialog. Put it back once loading is done.
+    const refocus = () =>
+      setTimeout(() => current?.querySelector<HTMLElement>('[data-modal-close]')?.focus(), 0);
+    if (document.readyState === 'complete') refocus();
+    else window.addEventListener('load', refocus, { once: true });
+  }
+</script>
+
+<Section id="more-projects" section="moreProjects">
+  <ul class="grid gap-4 sm:grid-cols-2">
+    {
+      moreProjects.map((p) => (
+        <li class="card flex flex-col p-5">
+          <h3 class="font-semibold tracking-tight text-fg">{p.title}</h3>
+          <p class="mt-2 flex-1 text-sm leading-relaxed text-muted">{p.description}</p>
+          {(p.stack || p.link) && (
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-2">
+              {p.stack ? <Chips items={p.stack} /> : <span />}
+              {p.link && (
+                <a
+                  href={p.link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-sm font-medium text-accent hover:underline"
+                  aria-label={`${p.title} on ${p.link.label}`}
+                >
+                  {p.link.label} <span aria-hidden="true">↗</span>
+                </a>
+              )}
+            </div>
+          )}
+        </li>
+      ))
+    }
+  </ul>
+</Section>

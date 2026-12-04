@@ -1,0 +1,99 @@
+---
+import '../styles/global.css';
+import { site, profile } from '../data/portfolio';
+
+const canonical = new URL(Astro.url.pathname, site.url).href;
+const ogImage = new URL(site.ogImage, site.url).href;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{site.title}</title>
+    <meta name="description" content={site.description} />
+    <meta name="author" content={profile.name} />
+    <link rel="canonical" href={canonical} />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={site.title} />
+    <meta property="og:description" content={site.description} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={site.title} />
+    <meta name="twitter:description" content={site.description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)" />
+
+    <!-- Set the theme before first paint to avoid a flash. -->
+    <script is:inline>
+      (() => {
+        let t = null;
+        try {
+          t = localStorage.getItem('theme');
+        } catch {}
+        // Dark unless the visitor chose light, or their system asks for light.
+        const dark = t ? t === 'dark' : !matchMedia('(prefers-color-scheme: light)').matches;
+        const root = document.documentElement;
+        root.classList.toggle('dark', dark);
+        root.classList.add('js');
+      })();
+    </script>
+  </head>
+  <body class="min-h-screen leading-relaxed">
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-surface focus:px-3 focus:py-2"
+      >Skip to content</a
+    >
+    <slot />
+    <script>
+      // Fade sections in as they scroll into view, and mark the active nav link.
+      const sections = document.querySelectorAll<HTMLElement>('[data-reveal]');
+      const reveal = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) {
+            if (e.isIntersecting) {
+              e.target.classList.add('is-visible');
+              reveal.unobserve(e.target);
+            }
+          }
+        },
+        { rootMargin: '0px 0px -8% 0px' },
+      );
+      sections.forEach((s) => reveal.observe(s));
+
+      const links = new Map<string, HTMLElement[]>();
+      document.querySelectorAll<HTMLAnchorElement>('[data-nav-link]').forEach((a) => {
+        const id = a.hash.slice(1);
+        links.set(id, [...(links.get(id) ?? []), a]);
+      });
+      const setActive = (id: string | null) => {
+        links.forEach((els, key) =>
+          els.forEach((el) => {
+            if (key === id) el.setAttribute('aria-current', 'true');
+            else el.removeAttribute('aria-current');
+          }),
+        );
+      };
+      const spy = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) if (e.isIntersecting) setActive(e.target.id);
+        },
+        { rootMargin: '-45% 0px -50% 0px' },
+      );
+      document.querySelectorAll('section[id]').forEach((s) => spy.observe(s));
+    </script>
+  </body>
+</html>

@@ -1,0 +1,76 @@
+---
+// Urdu OCR service: before / after comparison.
+const COL_W = 290;
+const GAP = 40;
+const X0 = 10;
+const xs = [X0, X0 + COL_W + GAP];
+
+const before = [
+  'Separate services',
+  'Hidden bottleneck model in the path',
+  'Global lock around inference',
+  'Model inference inside the service',
+];
+const after = [
+  'One CPU/GPU Docker image',
+  'Bottleneck model removed',
+  'Bounded concurrency',
+  'Model inference on Triton',
+];
+const metrics = [
+  { name: 'Failure rate', before: '0.83%', after: '0.012%' },
+  { name: 'Memory / container', before: '4.6 GB', after: '~1 GB' },
+];
+
+const ROW_Y = 46;
+const ROW_H = 32;
+const ROW_GAP = 8;
+const listBottom = ROW_Y + before.length * (ROW_H + ROW_GAP);
+const width = X0 * 2 + COL_W * 2 + GAP;
+---
+
+<svg
+  class="diagram block h-auto w-full min-w-[560px]"
+  viewBox={`0 0 ${width} ${listBottom + 78}`}
+  role="img"
+>
+  <title>
+    OCR service before and after. Before: separate services, a hidden bottleneck model, a global
+    lock and in-service inference. After: one CPU/GPU Docker image, bottleneck removed, bounded
+    concurrency and inference on Triton. Failure rate fell from 0.83% to 0.012% and memory per
+    container from 4.6 GB to about 1 GB.
+  </title>
+
+  <text class="dg-label" x={xs[0]} y="26">BEFORE</text>
+  <text class="dg-label" x={xs[1]} y="26" style="fill: var(--accent)">AFTER</text>
+
+  {
+    before.map((t, i) => (
+      <g>
+        <rect class="dg-box" x={xs[0]} y={ROW_Y + i * (ROW_H + ROW_GAP)} width={COL_W} height={ROW_H} rx="6" />
+        <text class="dg-muted" style="font-size: 12.5px" x={xs[0] + 12} y={ROW_Y + i * (ROW_H + ROW_GAP) + 20}>{t}</text>
+      </g>
+    ))
+  }
+  {
+    after.map((t, i) => (
+      <g>
+        <rect class="dg-box-accent" x={xs[1]} y={ROW_Y + i * (ROW_H + ROW_GAP)} width={COL_W} height={ROW_H} rx="6" />
+        <text style="font-size: 12.5px" x={xs[1] + 12} y={ROW_Y + i * (ROW_H + ROW_GAP) + 20}>{t}</text>
+        <line class="dg-line" x1={xs[0] + COL_W + 6} y1={ROW_Y + i * (ROW_H + ROW_GAP) + ROW_H / 2} x2={xs[1] - 10} y2={ROW_Y + i * (ROW_H + ROW_GAP) + ROW_H / 2} />
+        <path class="dg-arrow" d={`M${xs[1] - 4} ${ROW_Y + i * (ROW_H + ROW_GAP) + ROW_H / 2} l-6 -4 v8 z`} />
+      </g>
+    ))
+  }
+
+  {
+    metrics.map((m, i) => (
+      <g>
+        <text class="dg-muted" x={xs[0]} y={listBottom + 28 + i * 24}>{m.name}</text>
+        <text class="dg-accent" x={xs[0] + 150} y={listBottom + 28 + i * 24}>
+          {m.before}  →  {m.after}
+        </text>
+      </g>
+    ))
+  }
+</svg>

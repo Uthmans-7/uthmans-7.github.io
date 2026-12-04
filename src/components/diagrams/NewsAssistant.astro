@@ -1,0 +1,139 @@
+---
+// AI News Assistant: ingestion and query stages. HTML/CSS (not SVG) so it reflows:
+// two columns in the modal, stacked on phones, never needs sideways scrolling.
+interface Props {
+  /** Stage keys to tag "in progress", from portfolio.ts. */
+  inProgress?: string[];
+}
+const { inProgress = [] } = Astro.props;
+const wip = new Set(inProgress);
+
+type Node = { key: string; title: string; note?: string; strong?: boolean };
+
+const streams: Node = { key: 'streams', title: 'Live TV streams', note: 'Urdu / English news channels' };
+const detection: Node = { key: 'detection', title: 'Ticker & flasher detection', note: 'YOLO' };
+const ocr: Node = { key: 'ocr', title: 'Urdu OCR', note: 'Triton' };
+const stt: Node = { key: 'stt', title: 'Speech-to-text', note: 'audio track' };
+const postgres: Node = { key: 'postgres', title: 'PostgreSQL', note: 'structured records', strong: true };
+const qdrant: Node = { key: 'qdrant', title: 'Qdrant', note: 'embeddings', strong: true };
+
+const question: Node = { key: 'question', title: 'User question', note: 'English / Urdu' };
+const parser: Node = { key: 'parser', title: 'LLM query parser', note: 'dates, channels, English→Urdu keywords' };
+const sql: Node = { key: 'sql', title: 'SQL filters', note: 'channel + subscription date' };
+const vector: Node = { key: 'vector', title: 'Vector search', note: 'Qdrant' };
+const dedup: Node = { key: 'dedup', title: 'Fuzzy deduplication' };
+const answer: Node = { key: 'answer', title: 'Grounded LLM answer', strong: true };
+const memory: Node = { key: 'memory', title: '+ conversation memory' };
+
+const box = (n: Node) =>
+  [
+    'relative rounded-lg border px-3 py-2 text-center',
+    n.strong ? 'border-accent/70 bg-surface' : 'border-border bg-surface',
+    wip.has(n.key) && 'border-dashed',
+  ]
+    .filter(Boolean)
+    .join(' ');
+---
+
+<div class="news-diagram grid gap-3 text-[13px] sm:grid-cols-2 sm:items-start sm:gap-4" role="group" aria-label="AI News Assistant architecture">
+  {/* Stage 1: ingestion */}
+  <div class="rounded-xl border border-border p-3 sm:p-4">
+    <p class="mb-3 font-mono text-[11px] uppercase tracking-[0.14em] text-subtle">1 · Ingestion</p>
+    <ol class="flex flex-col items-stretch gap-0">
+      <li class={box(streams)}>
+        <span class="font-medium text-fg">{streams.title}</span>
+        <span class="block text-[11.5px] text-muted">{streams.note}</span>
+        {wip.has(streams.key) && <span class="wip">in progress</span>}
+      </li>
+      <li class="arrow" aria-hidden="true"></li>
+      <li class="grid grid-cols-2 gap-2">
+        <div class="flex flex-col">
+          <div class={box(detection)}>
+            <span class="font-medium text-fg">{detection.title}</span>
+            <span class="block text-[11.5px] text-muted">{detection.note}</span>
+            {wip.has(detection.key) && <span class="wip">in progress</span>}
+          </div>
+          <div class="arrow" aria-hidden="true"></div>
+          <div class={box(ocr)}>
+            <span class="font-medium text-fg">{ocr.title}</span>
+            <span class="block text-[11.5px] text-muted">{ocr.note}</span>
+            {wip.has(ocr.key) && <span class="wip">in progress</span>}
+          </div>
+        </div>
+        <div class="flex flex-col">
+          <div class={`${box(stt)} flex flex-1 flex-col justify-center`}>
+            <span class="font-medium text-fg">{stt.title}</span>
+            <span class="block text-[11.5px] text-muted">{stt.note}</span>
+            {wip.has(stt.key) && <span class="wip">in progress</span>}
+          </div>
+        </div>
+      </li>
+      <li class="arrow" aria-hidden="true"></li>
+      <li class="grid grid-cols-2 gap-2">
+        {
+          [postgres, qdrant].map((n) => (
+            <div class={box(n)}>
+              <span class="font-medium text-fg">{n.title}</span>
+              <span class="block text-[11.5px] text-muted">{n.note}</span>
+              {wip.has(n.key) && <span class="wip">in progress</span>}
+            </div>
+          ))
+        }
+      </li>
+    </ol>
+    <p class="mt-3 text-center font-mono text-[11px] text-subtle">
+      <span class="hidden sm:inline">stores feed the query stage →</span>
+      <span class="sm:hidden">stores feed the query stage ↓</span>
+    </p>
+  </div>
+
+  {/* Stage 2: query */}
+  <div class="rounded-xl border border-border p-3 sm:p-4">
+    <p class="mb-3 font-mono text-[11px] uppercase tracking-[0.14em] text-subtle">2 · Query</p>
+    <ol class="flex flex-col items-stretch">
+      {
+        [question, parser].map((n) => (
+          <>
+            <li class={box(n)}>
+              <span class="font-medium text-fg">{n.title}</span>
+              {n.note && <span class="block text-[11.5px] text-muted">{n.note}</span>}
+              {wip.has(n.key) && <span class="wip">in progress</span>}
+            </li>
+            <li class="arrow" aria-hidden="true" />
+          </>
+        ))
+      }
+      <li class="rounded-lg border border-accent/70 p-2">
+        <p class="mb-2 text-center font-medium text-fg">Hybrid retrieval</p>
+        <div class="grid grid-cols-2 gap-2">
+          {
+            [sql, vector].map((n) => (
+              <div class={box(n)}>
+                <span class="font-medium text-fg">{n.title}</span>
+                <span class="block text-[11.5px] text-muted">{n.note}</span>
+                {wip.has(n.key) && <span class="wip">in progress</span>}
+              </div>
+            ))
+          }
+        </div>
+        <p class="mt-2 border-t border-dashed border-border pt-2 text-center font-mono text-[11px] text-accent">
+          scoped to the user's subscribed channels
+        </p>
+      </li>
+      <li class="arrow" aria-hidden="true"></li>
+      <li class={box(dedup)}>
+        <span class="font-medium text-fg">{dedup.title}</span>
+        {wip.has(dedup.key) && <span class="wip">in progress</span>}
+      </li>
+      <li class="arrow" aria-hidden="true"></li>
+      <li class={box(answer)}>
+        <span class="font-medium text-fg">{answer.title}</span>
+        <span class:list={['block text-[11.5px] text-muted', wip.has(memory.key) && 'italic']}>
+          {memory.title}
+          {wip.has(memory.key) && <span class="wip ml-1">in progress</span>}
+        </span>
+        {wip.has(answer.key) && <span class="wip">in progress</span>}
+      </li>
+    </ol>
+  </div>
+</div>

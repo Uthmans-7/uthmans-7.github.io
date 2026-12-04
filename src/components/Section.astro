@@ -1,0 +1,22 @@
+---
+import { sections } from '../data/portfolio';
+
+type Key = keyof typeof sections;
+interface Props {
+  id: string;
+  section: Key;
+}
+const { id, section } = Astro.props;
+const { label, heading } = sections[section];
+const number = String(Object.keys(sections).indexOf(section) + 1).padStart(2, '0');
+---
+
+<section id={id} aria-labelledby={`${id}-title`} class="border-t border-border py-16 sm:py-24" data-reveal>
+  <p class="font-mono text-xs uppercase tracking-[0.16em] text-subtle">
+    {number} · {label}
+  </p>
+  <h2 id={`${id}-title`} class="mb-8 mt-2 text-2xl font-semibold tracking-tight text-fg sm:text-3xl">
+    {heading}
+  </h2>
+  <slot />
+</section>

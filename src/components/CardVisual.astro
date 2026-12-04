@@ -1,0 +1,172 @@
+---
+// The small graphic on a featured project card's face. Pure HTML/CSS/SVG.
+import type { CardVisual, Link } from '../data/portfolio';
+
+interface Props {
+  visual: CardVisual;
+  link?: Link;
+}
+const { visual: v, link } = Astro.props;
+
+// Deterministic waveform heights (percent), shaped like speech.
+const wave = Array.from({ length: 42 }, (_, i) => {
+  const env = Math.sin((i / 41) * Math.PI) ** 0.6;
+  const wobble = 0.55 + 0.45 * Math.abs(Math.sin(i * 1.7) * Math.cos(i * 0.6));
+  return Math.max(14, Math.round(env * wobble * 100));
+});
+---
+
+<div class="mt-5 flex flex-1 flex-col justify-center rounded-xl border border-border bg-panel p-4">
+  {
+    v.type === 'pipeline' && (
+      <div>
+        <div class="flex items-center">
+          {v.steps.map((step, i) => (
+            <>
+              {i > 0 && <span class="h-px min-w-1.5 flex-1 bg-subtle/50" />}
+              <span
+                class:list={[
+                  'rounded-full border px-1.5 py-1 text-center font-mono text-[10px] leading-tight sm:shrink-0 sm:px-2.5 sm:text-[11px]',
+                  i === v.steps.length - 1
+                    ? 'border-fg bg-fg text-bg'
+                    : 'border-border bg-surface text-chip-fg',
+                ]}
+              >
+                {step}
+              </span>
+            </>
+          ))}
+        </div>
+        {v.caption && <p class="mt-4 font-mono text-[11px] text-subtle">{v.caption}</p>}
+      </div>
+    )
+  }
+
+  {
+    v.type === 'metric' && (
+      <div>
+        <p class="text-gradient text-5xl font-semibold leading-none tracking-[-0.04em] tabular-nums">{v.value}</p>
+        <p class="mt-2 text-sm text-muted">{v.caption}</p>
+        {v.bars && (
+          <div class="mt-4 space-y-1.5">
+            <div class="flex items-center justify-between font-mono text-[11px] text-subtle">
+              <span>{v.bars.label}</span>
+              <span>
+                {v.bars.before} → <span class="text-fg">{v.bars.after}</span>
+              </span>
+            </div>
+            <div class="h-1.5 rounded-full bg-chip" />
+            <div
+              class="h-1.5 rounded-full"
+              style={`width: ${Math.round(v.bars.ratio * 100)}%; background: linear-gradient(90deg, var(--g1), var(--g2));`}
+            />
+          </div>
+        )}
+      </div>
+    )
+  }
+
+  {
+    v.type === 'waveform' && (
+      <div>
+        <div class="flex h-14 items-center gap-[3px]" aria-hidden="true">
+          {wave.map((h, i) => (
+            <span
+              class="wave-bar"
+              style={`height: ${h}%; animation-delay: ${-(i * 0.09).toFixed(2)}s; animation-duration: ${(1.2 + (i % 5) * 0.15).toFixed(2)}s;`}
+            />
+          ))}
+        </div>
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-2">
+          <span class="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-2.5 py-1 text-xs font-medium text-fg">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="9" r="6" />
+              <path d="M8.5 14 7 22l5-3 5 3-1.5-8" />
+            </svg>
+            {v.badge}
+          </span>
+          {link && (
+            <a
+              href={link.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="relative z-10 text-sm font-medium text-accent hover:underline"
+              data-card-link
+            >
+              {link.label} <span aria-hidden="true">↗</span>
+            </a>
+          )}
+        </div>
+      </div>
+    )
+  }
+
+  {
+    v.type === 'fan-in' && (
+      <div>
+        <svg class="mini block h-auto w-full max-w-[22rem]" viewBox="0 0 320 112" role="img" aria-label={`${v.inputs.join(', ')} agents feed a ${v.output} agent`}>
+          {v.inputs.map((name, i) => {
+            const y = 6 + i * 36;
+            return (
+              <g>
+                <rect class="mini-node" x="1" y={y} width="88" height="28" rx="14" />
+                <text x="45" y={y + 18} text-anchor="middle">{name}</text>
+                <path class="mini-line" d={`M89 ${y + 14} C 160 ${y + 14}, 160 56, 222 56`} />
+              </g>
+            );
+          })}
+          <rect x="222" y="42" width="96" height="28" rx="14" style="fill: var(--fg)" />
+          <text x="270" y="60" text-anchor="middle" style="fill: var(--bg)">{v.output}</text>
+        </svg>
+        {v.caption && <p class="mt-3 font-mono text-[11px] text-subtle">{v.caption}</p>}
+      </div>
+    )
+  }
+
+  {
+    v.type === 'trace' && (
+      <div>
+        <div class="space-y-2" aria-hidden="true">
+          {v.spans.map((s, i) => (
+            <div class="grid grid-cols-[5.5rem_1fr] items-center gap-3">
+              <span class="truncate font-mono text-[11px] text-subtle" style={`padding-left: ${i === 0 ? 0 : 0.6}rem`}>
+                {s.label}
+              </span>
+              <div class="relative h-2.5 rounded-full bg-chip">
+                <span
+                  class:list={['absolute inset-y-0 rounded-full', !s.highlight && (i === 0 ? 'bg-subtle/45' : 'bg-subtle/80')]}
+                  style={`left: ${s.start}%; width: ${s.width}%;${s.highlight ? ' background: var(--fg);' : ''}`}
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+        {v.caption && <p class="mt-4 font-mono text-[11px] text-subtle">{v.caption}</p>}
+      </div>
+    )
+  }
+
+  {
+    v.type === 'vector-table' && (
+      <div class="flex items-center justify-between gap-4">
+        <div>
+          <p class="text-gradient text-5xl font-semibold leading-none tracking-[-0.04em] tabular-nums">{v.value}</p>
+          <p class="mt-2 text-sm text-muted">{v.caption}</p>
+        </div>
+        <svg class="mini hidden h-20 w-28 shrink-0 min-[420px]:block" viewBox="0 0 112 80" aria-hidden="true">
+          <rect class="mini-grid" x="1" y="1" width="110" height="78" rx="3" />
+          <path class="mini-grid" d="M1 20H111M1 40H111M1 60H111M38 1V79M75 1V79" />
+          {[0, 1, 2, 3].map((r) =>
+            [0, 1, 2].map((c) => (
+              <path
+                class="mini-line"
+                d={`M${8 + c * 37} ${11 + r * 20} h${10 + ((r * 3 + c * 5) % 4) * 4}`}
+                stroke-linecap="round"
+              />
+            )),
+          )}
+        </svg>
+      </div>
+    )
+  }
+</div>
