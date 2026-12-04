@@ -85,7 +85,7 @@ export const profile = {
   location: 'Islamabad, Pakistan',
   pitch:
     'AI Engineer with 1 year of experience building LLM applications and running them in production: grounded AI assistants, multi-agent LLM pipelines, RAG and real-time voice AI. I ship services end to end with Python, FastAPI, Docker and Linux, and keep them reliable once live.',
-  email: 'yourname@gmail.com', // TODO: replace with your real email
+  email: 'uthmans.saadii@gmail.com',
   linkedin: 'https://linkedin.com/in/usman-aieng',
   github: 'https://github.com/Uthmans-7',
 };

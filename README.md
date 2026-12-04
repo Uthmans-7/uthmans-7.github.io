@@ -13,7 +13,7 @@ src/data/portfolio.ts
 
 Edit it and save. Things you will most likely change:
 
-- `profile.email`: replace the placeholder `yourname@gmail.com`.
+- `profile.email`: the contact email shown in the Contact section.
 - `featuredProjects[].visual`: the small graphic on each card's face (pipeline, metric,
   waveform, fan-in, trace or vector-table).
 - `featuredProjects[].span`: card width on desktop (5, 6 or 7 of 12 columns). Each row should
